@@ -36,7 +36,8 @@ editions, each its own title in the catalog:
 Install them from Asciiverse (`av`), or unpack a release archive and run
 the binary: `orbital-decay`, `boat-journey` and so on. Each game's
 README.md says how it plays. Saves and settings live in
-`$XDG_STATE_HOME/<id>` (else `~/.local/state/<id>`). Linux and macOS.
+`$XDG_STATE_HOME/<id>` (else `~/.local/state/<id>`, or
+`%LOCALAPPDATA%\<id>` on Windows). Linux, macOS and Windows.
 
 ## This repository
 

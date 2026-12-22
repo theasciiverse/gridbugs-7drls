@@ -1,15 +1,17 @@
 # Asciiverse release workflow (tag v* or run by hand with a tag)
 # Builds the terminal edition of each of gridbugs' 7DRLs in this repo and
-# packs one archive per game per target, named <id>-<target>.tar.gz, plus a
+# packs one archive per game per target, named <id>-<target>.tar.gz (.zip
+# on Windows), plus a
 # SHA256SUMS file, attached to one GitHub release; each game is its own
 # catalog title in the gridbugs-7drls collection, reading its own archives
 # (hub/catalog/SCHEMA.md). The games and their cargo flags are listed in
 # asciiverse/games.txt; asciiverse/package.sh does the building and packing
 # here and on a developer's machine alike.
 #
-# Linux and macOS only: the games' terminal frontend (chargrid's ANSI
-# terminal context) talks to the terminal through termios, which Windows
-# does not have. Linux builds are glibc, built on Ubuntu 22.04 (glibc 2.35
+# Windows x64 and ARM64 (MSVC, Rust 1.93.1): chargrid's ANSI terminal
+# context talks to the terminal through termios on Unix; on Windows the
+# patched crates in asciiverse/vendor use the console in VT mode instead
+# (PATCHES.md). Linux builds are glibc, built on Ubuntu 22.04 (glibc 2.35
 # and newer): the gamepad support links libudev, and Electric Organ's
 # synthesised music plays through ALSA, so the binaries need libudev1 and,
 # for Electric Organ, libasound2 (the manifests' system_deps).
@@ -83,8 +85,42 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*.tar.gz
 
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-msvc, runner: windows-2025 }
+          - { target: aarch64-pc-windows-msvc, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Build and pack
+        run: |
+          # the Windows ARM64 image may come without Rust
+          if ! command -v rustup >/dev/null; then
+            curl -fsSL -o "$RUNNER_TEMP/rustup-init.exe" "https://static.rust-lang.org/rustup/dist/${{ matrix.target }}/rustup-init.exe"
+            "$RUNNER_TEMP/rustup-init.exe" -y --default-toolchain none --profile minimal
+            echo "$USERPROFILE/.cargo/bin" >> "$GITHUB_PATH"; export PATH="$USERPROFILE/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install 1.93.1 --profile minimal && rustup default 1.93.1
+          rustup target add ${{ matrix.target }}
+          CARGO_BUILD_TARGET=${{ matrix.target }} JOBS=4 asciiverse/package.sh ${{ matrix.target }}
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*.zip
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     if: ${{ !cancelled() && needs.linux.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
@@ -103,5 +139,5 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "gridbugs' 7DRLs $TAG" \
-                 --notes "Stephen Sherratt's (gridbugs) seven-day roguelikes in their terminal editions: Orbital Decay, Boat Journey, slime99, Electric Organ, Road Closed, Rain Forest and Meters Below the Ground. One archive per game per platform, Linux and macOS. MIT. Changes: see PATCHES.md."
+                 --notes "Stephen Sherratt's (gridbugs) seven-day roguelikes in their terminal editions: Orbital Decay, Boat Journey, slime99, Electric Organ, Road Closed, Rain Forest and Meters Below the Ground. One archive per game per platform, Linux, macOS and Windows. MIT. Changes: see PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber

@@ -353,8 +353,6 @@ dependencies = [
 [[package]]
 name = "chargrid_ansi_terminal"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0be3a98953bf0cfaf4947ab9374a6d6732c1c5d06a939af69cb71fa1123a41d7"
 dependencies = [
  "chargrid_input",
  "chargrid_runtime",

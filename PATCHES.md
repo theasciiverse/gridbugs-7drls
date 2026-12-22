@@ -53,17 +53,46 @@ one commit per game per change.
 - **Meters Below the Ground:** upstream ignores `Cargo.lock`; ours is
   committed so the build is repeatable (`--locked`).
 
+## Windows (x64 and ARM64, since v0.1.1)
+
+- **The terminal frontends run in the Windows console.** Each game's
+  terminal edition draws through gridbugs' `chargrid_ansi_terminal`
+  (0.2 for slime99, 0.4 for Orbital Decay, Boat Journey and Rain Forest,
+  0.8 for Electric Organ and Road Closed) or, in Meters Below the Ground,
+  its forerunner `prototty_unix` 0.23. Those talk to the terminal through
+  termios and `/dev/tty`, which Windows does not have, and read
+  terminfo, which Windows has no database of. Copies of the four crates
+  are in `asciiverse/vendor/`, used through `[patch.crates-io]` in each
+  game's `Cargo.toml` (the `Cargo.lock` entries lose only their registry
+  source and checksum). They are unchanged except on Windows, where
+  `src/terminal/low_level_windows.rs` takes the place of termios: the
+  console in raw mode (no line editing or echo, Ctrl+C a key) and VT
+  output in UTF-8 (`win_console.rs`, the same file in all four and in
+  `asciiverse/chargrid-windows/`), keys and mouse read as console input
+  records and turned into the bytes an xterm sends, the size taken from
+  the console window each frame. The terminfo is ncurses' compiled
+  `xterm-256color` (MIT-style licence, like ncurses), built in on
+  Windows only. Mouse input works as on Unix (X10 reports); gamepads go
+  through the games' own gamepad code, as elsewhere.
+- Built with MSVC (`x86_64-pc-windows-msvc` on Windows Server 2025,
+  `aarch64-pc-windows-msvc` on Windows 11 ARM), Rust 1.93.1; one zip per
+  game, `<id>.exe` at the top. Saves go to `%LOCALAPPDATA%\<id>` (see
+  above). Electric Organ plays its music through the system's audio
+  (WASAPI); `--mute` still opens none.
+
 ## Packaging (new files)
 
 - `asciiverse/games.txt`: the games, their folders, cargo packages and
   flags.
 - `asciiverse/package.sh`: builds one game or all and packs
-  `dist/<id>-<target>.tar.gz` with the binary (named `<id>`), the game's
-  `LICENSE`, its README, this file and UPSTREAM.md.
+  `dist/<id>-<target>.tar.gz` (a `.zip` on Windows) with the binary
+  (named `<id>`, `<id>.exe` on Windows), the game's `LICENSE`, its
+  README, this file and UPSTREAM.md.
 - `.github/workflows/release.yml`: runs `package.sh` for Linux (glibc,
-  x86-64 and ARM64) and macOS (Intel and Apple silicon), and attaches the
-  archives and SHA256SUMS to the release. No Windows: the terminal
-  frontend uses termios.
+  x86-64 and ARM64), macOS (Intel and Apple silicon) and Windows (x64 and
+  ARM64), and attaches the archives and SHA256SUMS to the release.
+- `asciiverse/vendor/`, `asciiverse/chargrid-windows/`: the Windows
+  console support above.
 - `asciiverse/<id>/README.md`: each game's package README.
 - `asciiverse/<id>/<id>.toml`, `.md`, `.cast`, `record-preview.sh`: the
   catalog manifest, store page and preview, drafts for hub.

@@ -16,3 +16,7 @@ members = [
 
 [profile.release]
 lto = true
+
+[patch.crates-io]
+# Asciiverse: Windows console support (PATCHES.md)
+chargrid_ansi_terminal = { path = "../asciiverse/vendor/chargrid_ansi_terminal-0.4.0" }

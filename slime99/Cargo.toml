@@ -17,6 +17,8 @@ members = [
 lto = true
 
 [patch.crates-io]
+# Asciiverse: Windows console support (PATCHES.md)
+chargrid_ansi_terminal = { path = "../asciiverse/vendor/chargrid_ansi_terminal-0.2.0" }
 # I forked rodio to fix a bug where the dedicated audio thread overflows its stack when the track changes.
 # PR to fix this issue is here: https://github.com/RustAudio/rodio/pull/285
 rodio = { git = "https://github.com/stevebob/rodio.git", branch = "fix-frame-drop-stack-overflow-2021-pinned-cpal" }

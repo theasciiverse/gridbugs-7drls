@@ -1407,8 +1407,6 @@ dependencies = [
 [[package]]
 name = "prototty_unix"
 version = "0.23.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4101f2dfc83ed6b096e6481d511e555a1473def27a0ba86d78142342a2ba39f3"
 dependencies = [
  "ansi_colour",
  "libc",

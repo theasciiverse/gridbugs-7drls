@@ -13,5 +13,8 @@ and UPSTREAM.md first.
 - Saves in `$XDG_STATE_HOME/<id>`. Tests, scripted play and recordings
   run with a throwaway HOME and XDG_STATE_HOME, `--mute` for Electric
   Organ, under `systemd-run --user --scope -p MemoryMax=4G`, `-j4`.
-- Linux and macOS only (termios). Tags `vX.Y.Z` for the whole collection.
+- Linux, macOS and Windows (since v0.1.1): on Windows the terminal
+  crates in asciiverse/vendor (patched in through `[patch.crates-io]`)
+  use the console instead of termios; asciiverse/chargrid-windows holds
+  the one console file they share. Tags `vX.Y.Z` for the whole collection.
 - Commit as `David <sandquist@gmail.com>`; no em or en dashes anywhere.

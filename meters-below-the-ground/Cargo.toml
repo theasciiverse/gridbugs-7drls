@@ -7,3 +7,7 @@ members = [
     "unix",
     "wasm",
 ]
+
+[patch.crates-io]
+# Asciiverse: Windows console support (PATCHES.md)
+prototty_unix = { path = "../asciiverse/vendor/prototty_unix-0.23.0" }
